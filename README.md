@@ -2,6 +2,8 @@
 
 从 Excel 粘贴名单，只写一次模板。每个人收到一封单独的邮件，姓名、时间、座位等信息按行填写。
 
+[下载电脑版和离线网页](https://github.com/WZ211206/zhufeng/releases) · [示例名单](sample.csv)
+
 ![逐封的名单、邮件模板和个性化预览](preview.png)
 
 ## 先试一下
