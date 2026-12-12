@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'self';img-src data:;form-action 'none';base-uri 'none';object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>逐封 · 个性化群发邮件</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7fc;color:#202139;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--p:#5c44df;--line:#e5e4ef;--mut:#71748b}
+button,textarea,input,select{font:inherit;color:inherit}button,select{cursor:pointer}
+button,.row,header,.brand,.bar,nav,.btm,.tabs,.count,.user{display:flex;align-items:center;gap:10px}
+button{justify-content:center;font-size:14px;font-weight:550;border:1px solid var(--line);border-radius:10px;background:white;padding:8px 14px;white-space:nowrap;transition:.18s}
+button:hover{background:#f1efff;color:var(--p);border-color:#cdc5ff}button:active{transform:scale(.97)}button:disabled{opacity:.52;cursor:default}
+svg{display:block;flex-shrink:0}.icon{height:18px;width:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid #af9ff9;outline-offset:1px}
+header,.bar,.btm{justify-content:space-between}
+header{max-width:1400px;width:93%;height:82px;margin:auto}
+.brand{font-weight:850;font-size:25px;letter-spacing:1px}.brand svg{width:45px}
+.ghost{border-color:transparent;background:transparent;padding:7px 10px;color:#555774}
+nav small{padding-left:12px;border-left:1px solid #cccdd8}
+small,.muted{font-size:13px;color:var(--mut);font-weight:450}
+main{width:min(1180px,94%);margin:14px auto 30px}
+.intro{margin:0 0 29px;text-align:center}
+h1{margin:0 0 10px;font-size:clamp(34px,3.3vw,47px);letter-spacing:-1px;line-height:1.45;font-weight:800}
+h1 span{position:relative;color:var(--p)}h1 svg{position:absolute;width:100%;height:14px;bottom:-5px;left:0;z-index:-1}
+.intro p{color:#62657e;margin:0;font-size:16px}
+.layout{display:grid;grid-template-columns:1.08fr 1fr;gap:21px;align-items:stretch}
+.left{display:flex;flex-direction:column;gap:16px}
+.panel,.stage{background:white;border:1px solid #e2e1ed;border-radius:21px;padding:20px 23px;box-shadow:0 5px 14px #42317605;min-width:0}
+.bar h2{font-size:17px;margin:0;display:flex;gap:9px;align-items:center}
+.bar h2 b{font:700 13px/25px system-ui;text-align:center;min-width:25px;border-radius:9px;background:#edeaff;color:var(--p)}
+.bar .row{gap:6px}.bar button{padding:6px 10px;font-size:13px;gap:6px}
+.table{border:1px solid var(--line);border-radius:12px;overflow:auto;margin-top:14px;max-height:172px;scrollbar-width:thin}
+table{border-spacing:0;border-collapse:separate;width:100%;white-space:nowrap;text-align:left;font-size:14px}
+td,th{padding:8px 11px;height:41px;max-width:255px;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #eeedf4}
+th{background:#f7f7fb;font-size:13px;color:#676a84;font-weight:500;position:sticky;top:0;z-index:1;height:36px}
+tr:last-child td{border-bottom:0}td:first-child,th:first-child{font-size:12px;color:#8989a4;text-align:center;width:29px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f7f6ff}tr.active{background:#f1efff;color:#4d36d0}tr.active td:first-child{box-shadow:inset 3px 0 var(--p);color:var(--p)}
+tr.err,#errors,.bad{color:#ab3536;background:#fff2ef}
+#errors{border-radius:9px;max-height:102px;overflow:auto;font-size:13px;padding:8px 12px;margin-top:9px;white-space:pre-wrap}
+#editor{flex:1;display:flex;flex-direction:column}
+.chips{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.chips button{border:0;color:#513cc0;background:#f0eeff;font-size:13px;padding:5px 10px;gap:5px;border-radius:7px}
+.chips button:hover{background:#e5e0ff}
+.chips small{margin-right:3px}
+input,textarea,select{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 13px;width:100%;min-width:0;resize:vertical}
+input:focus,textarea:focus{outline:2px solid #aca0fa}
+.write{border-radius:12px;border:1px solid var(--line);flex:1;display:flex;flex-direction:column}
+.write input,.write textarea{border:0;border-radius:10px;padding:11px 15px}
+.write input{font-weight:600;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}
+.write textarea{flex:1;min-height:173px;line-height:1.75;resize:none}
+.stage{background:linear-gradient(145deg,#eeebff,#e9e5fc 70%,#e2defb);display:flex;flex-direction:column;gap:20px;border-color:#dfdbf6;padding:22px 25px}
+.stage .bar h2 b{background:white}
+.count{font-size:14px;font-variant-numeric:tabular-nums;gap:11px;color:#514d73}
+.count button{border-radius:50%;width:31px;height:31px;padding:0;border:0}
+.letter{border-radius:14px;background:white;flex:1;position:relative;box-shadow:0 8px 29px #44368412,0 1px 3px #473e9221;padding:35px 26px 21px;display:flex;flex-direction:column;overflow:hidden;min-height:333px}
+.letter:before{content:"";position:absolute;inset:0 0 auto;height:7px;background:repeating-linear-gradient(-56deg,#8371ef 0 16px,white 16px 29px,#ff9376 29px 45px,white 45px 58px)}
+.user{padding-right:84px;min-height:62px}.user>div{min-width:0;overflow-wrap:anywhere}.avatar{font-size:19px;width:45px;height:45px;line-height:45px;background:#edeaff;color:#5337c4;border-radius:50%;text-align:center;flex:none}
+.user strong{display:block;font-size:17px}.user small{display:block}
+.stamp{position:absolute;top:22px;right:14px;transform:rotate(9deg);width:105px}
+.subject{border-bottom:1px dashed #d9d9e7;padding:21px 0 17px;font-size:21px;font-weight:700;overflow-wrap:anywhere}
+#preview{font-size:16px;line-height:1.95;padding:20px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:405px;overflow:auto;min-height:175px}
+mark{background:#f0edff;border-radius:4px;color:#5636d2;font-weight:600;padding:0 3px}
+.letter .btm{margin-top:auto;padding-top:15px;color:var(--mut);font-size:13px}
+.letter .btm button{padding:4px 7px;font-size:13px;gap:5px}
+.tick{display:flex;align-items:center;gap:7px;color:#326a59}.tick .icon{width:16px}
+.stage .action{display:flex;gap:12px}.action button{flex:1;padding:13px 9px;border-radius:12px;font-size:15px}
+.primary{background:var(--p);color:white;border-color:transparent;box-shadow:0 3px 6px #4a31bc18}.primary:hover{background:#4d35cd;color:white;border-color:transparent}
+.action .primary{flex:1.2}
+footer{display:flex;align-items:center;justify-content:center;margin:19px 0;color:#74748b;gap:7px;font-size:13px}
+dialog{border:0;border-radius:22px;padding:26px;color:inherit;width:min(550px,94vw);max-height:90dvh;box-shadow:0 20px 100px #17132b35}
+dialog::backdrop{background:#1b173c66;backdrop-filter:blur(3px)}
+dialog h2{font-size:20px;margin:0}dialog p{font-size:14px;color:#53546d;line-height:1.8}
+dialog .bar{margin-bottom:15px}dialog .btm{margin-top:16px;flex-wrap:wrap}
+dialog label{display:block;font-size:13px;color:#5b5c71;margin:10px 0}
+dialog input,dialog select{font-size:15px;color:#222337}#raw{min-height:194px;font-size:14px;white-space:pre}
+#pop{position:fixed;z-index:4;background:#26243c;color:white;border-radius:12px;bottom:6vh;left:50%;transform:translateX(-50%);padding:11px 20px;max-width:92vw;width:max-content}
+.bad{padding:10px;border-radius:10px}#status{padding:12px;background:#efedff;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#checklist{max-height:154px;overflow:auto;font-size:14px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+#agree{width:auto;accent-color:var(--p)}
+#localHint a{color:var(--p)}
+.tabs,[hidden]{display:none!important}
+@media(max-width:1000px){.layout{gap:13px;grid-template-columns:1fr 1fr}.panel,.stage{padding:16px}.letter{padding:26px 19px 15px}.bar .row{gap:3px}.bar button{padding:6px}.stage .action{gap:6px}.stamp{width:86px}}
+@media(max-width:790px){
+header{height:65px;width:92%}.brand{font-size:23px;gap:5px}.brand svg{width:39px}nav{gap:1px}nav small{display:none}nav button{font-size:13px;padding:6px}
+main{width:94%;margin:15px auto 22px}.intro{margin-bottom:21px}h1{font-size:clamp(24px,7vw,34px);margin-bottom:9px}.intro p{font-size:13px}
+.layout,.left{display:block}.tabs{display:flex!important;gap:4px;background:#eceaf6;border-radius:13px;padding:4px;margin-bottom:13px}
+.tabs button{flex:1;border:0;background:none;font-size:14px;padding:9px 0;color:#696783}.tabs button.on{background:white;color:var(--p);box-shadow:0 1px 4px #38327011}
+main[data-page="0"] #editor,main[data-page="1"] #list,main[data-page="2"] .left,main:not([data-page="2"]) .stage{display:none}
+.stage{padding:13px;gap:13px}.panel{padding:14px}.stage .bar h2,.panel h2{font-size:16px}.bar h2 b{display:none}
+.panel .row button{font-size:13px;gap:4px}.bar .row .icon{width:15px}.table{max-height:315px}
+.chips{gap:5px}.chips button{padding:6px}.chips small{font-size:12px}
+.write textarea{min-height:229px}.letter{min-height:338px;padding:24px 16px 16px}.stamp{width:73px;right:8px}.user{padding-right:54px;gap:7px}.avatar{width:34px;height:34px;line-height:34px;font-size:16px}
+.user strong{font-size:16px}.user small{font-size:13px}.subject{font-size:18px;padding:13px 0}#preview{font-size:15px;line-height:1.8;padding:16px 0}
+.action button{font-size:14px;gap:4px}.stepBtn{margin-top:16px;width:100%;padding:12px}footer{font-size:12px}
+}
+@media(min-width:791px){.stepBtn{display:none}}
+#config .row{display:grid;grid-template-columns:minmax(0,1fr) 165px}
+#config .row label{margin:0;min-width:0}
+@media(max-width:500px){dialog{padding:17px}#config .row{grid-template-columns:minmax(0,1fr) 134px}#config input,#config select{padding:8px;font-size:14px}dialog label{margin:7px 0}}
+@media(min-width:1001px) and (max-height:880px){
+ header{height:66px}main{margin-top:3px}.intro{margin-bottom:16px}h1{font-size:36px;margin-bottom:6px}.panel{padding:15px 20px}.left{gap:13px}.chips{margin:11px 0}.table{margin-top:9px}td,th{padding-top:6px;padding-bottom:6px;height:36px}.write textarea{min-height:166px}.stage{gap:15px;padding:18px 21px}footer{margin:12px}
+}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 54 50"><path fill="#aaa1ff" d="M1 18 22 3q3-3 7 0l22 16v22H1z"/><rect width="32" height="34" x="10" y="8" rx="4" fill="white"/><path d="M17 15H34M17 21H29" stroke="#6551df" stroke-width="3" stroke-linecap="round"/><path d="M1 17 26 32 51 17v23q0 6-6 6H7q-6 0-6-6Z" fill="#5940da"/><path d="M3 44 23 29q3-2 6 0l20 15q-1 2-5 2H8q-3 0-5-2" fill="#7963fa"/><path d="M45 0q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9" fill="#ff8758"/></svg>逐封</div>
+<nav><button id="demo" class="ghost">载入示例</button><button id="help" class="ghost">使用说明</button><small id="mode">本地处理</small></nav></header>
+<main data-page="0">
+<div class="intro"><h1>一份模板，<span>写给每个人<svg viewBox="0 0 240 13" preserveAspectRatio="none"><path d="M2 11Q100 -2 237 7" fill="none" stroke="#ffaf89" stroke-width="5" stroke-linecap="round"/></svg></span>。</h1>
+<p>粘贴表格，自动填入姓名和每个人的专属信息。</p></div>
+<div class="tabs"><button class="on">1　名单</button><button>2　写信</button><button>3　预览</button></div>
+<div class="layout"><div class="left">
+<section class="panel" id="list">
+<div class="bar"><h2><b>1</b>收件人 <small id="num"></small></h2><div class="row"><button id="import" data-i="upload">导入表格</button><button id="paste" class="primary" data-i="paste">粘贴名单</button></div></div>
+<input type="file" id="file" accept=".xlsx,.csv,.tsv,.txt" hidden>
+<div class="table"><table><thead></thead><tbody></tbody></table></div>
+<div id="errors" hidden></div>
+<div class="btm" style="margin-top:8px"><small>点一行预览对应邮件</small><button class="ghost" style="font-size:13px;padding:2px 6px" id="edit">编辑名单</button></div>
+<button class="primary stepBtn" data-page="1">下一步，写邮件 →</button></section>
+<section id="editor" class="panel"><div class="bar"><h2><b>2</b>邮件模板</h2><button id="clear" class="ghost">清空模板</button></div>
+<div class="chips"><small>插入字段</small><div id="fields" style="display:contents"></div></div>
+<div class="write"><input id="subject" maxlength="140" aria-label="邮件主题" placeholder="邮件主题，可插入字段"><textarea id="body" maxlength="16000" aria-label="邮件正文" placeholder="写下正文，点击上面的字段插入姓名等信息…" spellcheck="false"></textarea></div>
+<button class="primary stepBtn" data-page="2">预览每封邮件 →</button></section>
+</div>
+<section class="stage"><div class="bar"><h2><b>3</b>逐封预览</h2><div class="count"><button data-i="back" id="prev" aria-label="上一封"></button><span id="pos"></span><button data-i="next" id="next" aria-label="下一封"></button></div></div>
+<article class="letter">
+<svg class="stamp" viewBox="0 0 118 102"><path fill="#e6e1ff" stroke="#fefeff" stroke-width="6" stroke-dasharray="2 6" d="M32 3H114V96H32Z"/><path fill="#8873f4" d="M40 11H106V87H40Z"/><path d="M47 46 98 26 81 69 69 55 60 65 61 51Z" fill="white"/><path d="M61 51 98 26 69 55 60 65Z" fill="#d2cafa"/><path d="M49 24h10m-5-5v10M93 73h8m-4-4v8" stroke="#ffda9c" stroke-width="3"/><g stroke="#373066" opacity=".42" fill="none" stroke-width="2"><path d="M2 71q12-8 26 0t27 0m-53 8q12-8 26 0t27 0m-53 8q12-8 26 0t27 0"/><circle cx="64" cy="73" r="20"/><circle cx="64" cy="73" r="15"/></g></svg>
+<div class="user"><b class="avatar"></b><div><strong id="who"></strong><small id="addr"></small></div></div>
+<div class="subject" id="title"></div><div id="preview"></div>
+<div class="btm"><span class="tick" id="tip"></span><button id="copy" class="ghost" data-i="copy">复制正文</button></div>
+</article>
+<div class="action"><button id="zip" data-i="down">导出草稿</button><button id="send" class="primary" data-i="plane">准备群发</button></div>
+</section></div>
+<footer><i data-i="shield"></i>名单在本机处理，刷新后清空。每封邮件仅有一位收件人。</footer>
+</main>
+<dialog id="pastebox"><div class="bar"><h2 id="pasteTitle">粘贴名单</h2><button class="ghost" data-close>关闭</button></div>
+<p>直接粘贴 Excel 或 WPS 单元格，也可以每行输入「邮箱，姓名」。更多字段请在第一行写上列名。</p>
+<textarea id="raw" wrap="off" placeholder="邮箱,姓名&#10;lin@example.com,林夏&#10;zhou@example.com,周宁"></textarea>
+<p id="parseError" class="bad" hidden></p>
+<div class="btm"><button id="csv" class="ghost">下载示例 CSV</button><button id="apply" class="primary">使用这份名单</button></div></dialog>
+<dialog id="guide"><div class="bar"><h2>怎样使用逐封？</h2><button data-close>关闭</button></div>
+<p>① 导入 .xlsx 第一张表、CSV 或粘贴单元格。建议首行写「邮箱、姓名」，再加时间、公司等自定义列。无表头时支持邮箱与姓名两列，顺序不限。建议将时间和编号设为文本。</p>
+<p>② 在主题或正文中点选插入字段。切换预览，核对每个地址与称呼。如有报错请先修正。</p>
+<p>③ 导出 ZIP 可得到独立的 .eml 草稿。要直接群发，请在电脑上运行逐封发送助手。使用邮箱的 SMTP 授权码，先给自己发测试信，再确认发送。只向同意接收的人发送。</p>
+<p>名单和发送记录仅在当前页面，刷新即清空。服务器接收邮件不代表最终送达，请留意退信。导出的文件包含个人信息，请妥善保管。</p>
+<button id="reset" class="ghost">清除本页数据</button></dialog>
+<dialog id="setup"><div class="bar"><h2>准备群发</h2><button data-close id="closeSend">关闭</button></div>
+<div id="localHint"><p>单文件版可以直接导出草稿。真正群发需要在你的电脑上启动逐封发送助手。</p>
+<p>解压电脑版，运行 Zhufeng，使用自动打开的本机页面重新导入名单。确认地址、授权码和测试信后再发送。</p>
+<p id="links"></p><button id="export2" class="primary">先导出独立草稿</button></div>
+<div id="smtp" hidden>
+<div id="config">
+<label>邮箱服务<select id="provider"><option value="smtp.qq.com">QQ 邮箱</option><option value="smtp.163.com">网易 163 邮箱</option><option value="smtp.exmail.qq.com">腾讯企业邮箱</option><option value="smtp.qiye.163.com">网易企业邮箱</option><option value="">其他企业邮箱</option></select></label>
+<div class="row"><label style="flex:2">SMTP 服务器<input id="host" value="smtp.qq.com" readonly></label><label>加密连接<select id="port"><option value="465">465 · TLS</option><option value="587">587 · STARTTLS</option></select></label></div>
+<label>发件邮箱<input type="email" id="from" autocomplete="off" placeholder="你的完整邮箱地址"></label>
+<label>SMTP 授权码<input type="password" autocomplete="off" id="pass" placeholder="在邮箱设置中开启 SMTP 后生成"></label>
+<small>仅在这台电脑使用，经加密连接提交给上方邮箱服务器。请核实服务器域名，勿填网页登录密码。</small>
+<div class="btm"><small>用当前预览内容试发</small><button id="try">发给自己测试</button></div>
+</div>
+<p id="status">试发后请到自己的邮箱核对内容。</p>
+<div id="confirm" hidden><strong id="summary"></strong><div id="checklist"></div>
+<label><input type="checkbox" id="agree"> 我已核对测试信、收件人和授权，确认逐封发送</label></div>
+<div class="btm"><button id="report" hidden>下载发送记录</button><button id="go" class="primary" hidden>确认群发</button><button id="stop" hidden>停止后续发送</button></div>
+</div></dialog>
+<div id="pop" hidden role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],node=t=>document.createElement(t);
+const key='__LOCAL_SESSION__',local=key.length===64&&location.hostname==='127.0.0.1';
+const icons={upload:'M12 16V3M6 9l6-6 6 6M4 15v6h16v-6',paste:'M8 5H5v16h14V5h-3M9 3h6v5H9zM9 12h6m-6 4h4',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',down:'M12 3v13M6 10l6 6 6-6M4 16v5h16v-5',plane:'M21 3 3 10l8 3 3 8 7-18M11 13 21 3',copy:'M9 9h11v12H9zM5 15H3V3h11v2',shield:'M12 2 3 6v6q1 7 9 10 8-3 9-10V6zM8 12l3 3 5-6'};
+all('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin','<svg class="icon" viewBox="0 0 24 24"><path d="'+icons[e.dataset.i]+'"/></svg>'));
+let tmr;
+function toast(s){$('#pop').textContent=s;$('#pop').hidden=false;clearTimeout(tmr);tmr=setTimeout(()=>$('#pop').hidden=true,3100)}
+function tab(i){$('main').dataset.page=i;all('.tabs button').forEach((e,k)=>e.classList.toggle('on',k===i))}
+all('.tabs button').forEach((b,i)=>b.onclick=()=>tab(i));all('.stepBtn').forEach(b=>b.onclick=()=>tab(+b.dataset.page));
+all('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#help').onclick=()=>$('#guide').showModal();
+const utf=new TextEncoder(),decode=b=>new TextDecoder().decode(b);
+function fail(s){throw Error(s)}
+function save(data,name,type){let a=node('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function csv(s){
+ s=s.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ if(s.length>2000000)fail('名单过大，请拆分。');
+ const first=s.split('\n').find(v=>v.trim())||'',sep=['\t',',','，',';'].find(c=>first.includes(c))||',';
+ let a=[],row=[],cell='',quoted=false;
+ for(let i=0;i<s.length;i++){
+  let c=s[i];
+  if(c==='"'&&(quoted||!cell)){
+   if(quoted&&s[i+1]==='"'){cell+='"';i++}else quoted=!quoted
+  }else if(!quoted&&(c===sep||c==='\n')){
+   row.push(cell);cell='';if(c==='\n'){a.push(row);row=[]}if(a.length>5000||row.length>1000)fail('名单过大，请拆分。')
+  }else cell+=c
+ }
+ if(quoted)fail('双引号没有配对，请检查表格。');
+ a.push([...row,cell]);return a
+}
+async function xlsx(buf){
+ const v=new DataView(buf),u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
+ let i=buf.byteLength-22;
+ while(i>=0&&u32(i)!==0x06054b50)i--;
+ if(i<0)fail('无法读取，请使用未加密的 .xlsx 文件。');
+ const paths=new Map(),n=u16(i+10);i=u32(i+16);
+ for(let j=0;j<n;j++){
+  if(u32(i)!==0x02014b50)fail('表格文件不完整');
+  const len=u16(i+28);paths.set(decode(buf.slice(i+46,i+46+len)),[u32(i+42),u32(i+20),u16(i+10)]);
+  i+=46+len+u16(i+30)+u16(i+32)
+ }
+ async function xml(file){
+  if(!paths.has(file))fail('请把名单放在第一个工作表，或直接复制粘贴。');
+  const [off,size,method]=paths.get(file),st=off+30+u16(off+26)+u16(off+28);
+  let stream=new Blob([buf.slice(st,st+size)]).stream();
+  if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'));
+  else if(method!==0)fail('不支持这种压缩方式，请复制粘贴。');
+  const reader=stream.getReader(),parts=[];let total=0;
+  for(;;){const {value,done}=await reader.read();if(done)break;if((total+=value.length)>5000000){await reader.cancel();fail('工作表过大，请只复制需要的单元格。')}parts.push(value)}
+  const s=await new Blob(parts).text();if(/<!DOCTYPE/i.test(s))fail('表格格式异常');
+  const doc=new DOMParser().parseFromString(s,'application/xml');
+  if(doc.querySelector('parsererror'))fail('请检查表格格式');return doc
+ }
+ const wb=await xml('xl/workbook.xml'),rid=wb.querySelector('sheet')?.getAttribute('r:id'),rels=await xml('xl/_rels/workbook.xml.rels');
+ const dest=[...rels.getElementsByTagName('Relationship')].find(x=>x.getAttribute('Id')===rid)?.getAttribute('Target')||'worksheets/sheet1.xml';
+ const sheet=await xml(dest.startsWith('/')?dest.slice(1):'xl/'+dest);
+ const text=c=>[...c.getElementsByTagName('t')].map(t=>t.textContent).join('');
+ const strings=paths.has('xl/sharedStrings.xml')?[...(await xml('xl/sharedStrings.xml')).getElementsByTagName('si')].map(text):[];
+ return [...sheet.getElementsByTagName('row')].map(r=>{
+  let row=[];
+  for(let c of r.getElementsByTagName('c')){
+   const s=c.getAttribute('r')?.match(/^[A-Z]+/)?.[0],idx=s?[...s].reduce((n,x)=>26*n+x.charCodeAt(0)-64,0)-1:row.length;
+   const type=c.getAttribute('t'),raw=c.getElementsByTagName('v')[0]?.textContent||'';
+   if(type==='e'||c.getElementsByTagName('f').length)fail('请先把公式转为值或直接粘贴结果。');
+   const val=type==='s'?strings[Number(raw)]:type==='inlineStr'?text(c):raw;
+   if(val&&idx>=20)fail('请只保留前 20 列以内的名单数据。');
+   if(idx<20)row[idx]=val||''
+  }
+  return Array.from(row,v=>v||'')
+ })
+}
+const sample=[['邮箱','姓名','场次','座位'],['lin@example.com','林夏','周六上午','A12'],['zhou@example.com','周宁','周日下午','B06'],['chen@example.com','陈澈','周六下午','C08']];
+const intro='春日摄影课 · 入场提醒',letter='{{姓名}}，你好！\n\n你报名的摄影课将在{{场次}}开课，座位是 {{座位}}。\n请提前 10 分钟到场，记得带上相机。\n\n光影工作室';
+let hdr=[],rows=[],at=0,mails=[],templated=true,sampleMode=true,focus=$('#body'),confirmed=new Map(),history=[],hold=new Set();
+const badMail=s=>s.length>254||s.split('@')[0].length>64||s.includes('..')||!(/^[a-zA-Z0-9_+%\-]+(?:\.[a-zA-Z0-9_+%\-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/).test(s);
+function columns(a){
+ let data=a.map(r=>r.map(v=>String(v).trim())).filter(r=>r.some(Boolean));
+ if(!data.length)fail('请先粘贴收件人名单。');
+ if(data.length>501||data.some(r=>r.length>20))fail('每次最多 500 人、20 列，请拆分后操作。');
+ let first=data[0].map(h=>h.replace(/^(?:电子邮箱|邮箱地址|邮件地址|电子邮件|收件邮箱|e-?mail(?: address)?)$/i,'邮箱').replace(/^(?:名字|姓名|收件人姓名|name|称呼)$/i,'姓名'));
+ let fields;
+ if(first.includes('邮箱')||first.includes('姓名'))fields=first,data.shift();
+ else if(first.length===2)fields=first[1].includes('@')?['姓名','邮箱']:['邮箱','姓名'];
+ else fail('多列名单需要表头，如 邮箱、姓名、公司。');
+ if(!data.length||data.length>500)fail('请输入 1 至 500 位收件人。');
+ if(!fields.includes('邮箱')||!fields.includes('姓名'))fail('需要「邮箱」和「姓名」两列。');
+ if(new Set(fields).size!==fields.length||fields.some(h=>!h||/[{}\r\n]/.test(h)||h.length>22))fail('表头需简短、唯一、非空，不能包含大括号。');
+ if(data.some(r=>r.length>fields.length||r.some(v=>v.length>2000)))fail('列数超出表头或单元格超过 2000 字。');
+ return [fields,data.map(r=>Object.fromEntries(fields.map((h,i)=>[h,r[i]||''])))]
+}
+function load(data,demo=false){
+ const [fields,list]=columns(data);
+ if(!demo&&!sampleMode&&!window.confirm('用新名单替换当前名单？模板会保留。'))return false;
+ hdr=fields;rows=list;sampleMode=demo;at=0;
+ if(demo||templated){
+  $('#subject').value=demo?intro:'';
+  $('#body').value=demo?letter:'{{姓名}}，你好！\n\n';
+  templated=demo
+ }
+ focus=$('#body');$('#fields').replaceChildren();
+ for(const h of hdr){
+  const b=node('button');b.textContent='+ '+h;b.dataset.field=h;b.onclick=()=>{
+   focus.focus();focus.setRangeText('{{'+h+'}}',focus.selectionStart,focus.selectionEnd,'end');focus.dispatchEvent(new Event('input'))
+  };$('#fields').append(b)
+ }
+ const head=node('tr');
+ for(const h of ['#',...hdr]){let th=node('th');th.textContent=h;head.append(th)}
+ $('thead').replaceChildren(head);$('tbody').replaceChildren();
+ rows.forEach((r,i)=>{
+  let tr=node('tr');tr.tabIndex=0;tr.onclick=()=>{select(i);tab(2)};tr.onkeydown=e=>{if(e.key==='Enter')tr.click()};
+  for(let v of [i+1,...hdr.map(h=>r[h])]){let td=node('td');td.textContent=v||'—';td.title=td.textContent;tr.append(td)}
+  $('tbody').append(tr)
+ });
+ $('#num').textContent=rows.length+' 人'+(demo?' · 示例':'');$('.table').scrollTop=0;$('.table').scrollLeft=0;tab(0);render();return true
+}
+const token=/\{\{([^{}\n]+)\}\}/g;
+function parts(s,r){
+ let result=[],last=0;
+ for(const m of s.matchAll(token)){
+  result.push([s.slice(last,m.index),false],[hdr.includes(m[1])&&r[m[1]]?r[m[1]]:m[0],true]);last=m.index+m[0].length
+ }
+ result.push([s.slice(last),false]);return result
+}
+function paint(el,items){
+ el.replaceChildren();
+ for(const [s,variable] of items){if(variable){let m=node('mark');m.textContent=s;el.append(m)}else el.append(s)}
+}
+function select(i){
+ at=(i+rows.length)%rows.length;
+ const r=rows[at],m=mails[at];
+ $('tbody .active')?.classList.remove('active');const tr=$('tbody').children[at];tr.classList.add('active');
+ const table=$('.table'),y=tr.getBoundingClientRect().y-table.getBoundingClientRect().y;
+ if(y<35||y>table.clientHeight-42)table.scrollTop+=y-46;
+ $('#pos').textContent=(at+1)+' / '+rows.length;
+ $('#who').textContent=r.姓名||'未填姓名';$('#addr').textContent=r.邮箱||'未填邮箱';$('.avatar').textContent=[...r.姓名][0]||'?';
+ $('.avatar').style.background=['#eeeaff','#ffe9e1','#dcf5ec'][at%3];
+ paint($('#title'),parts($('#subject').value||'（待填写主题）',r));paint($('#preview'),parts($('#body').value||'（待填写正文）',r));
+ $('#preview').scrollTop=0;
+ $('#tip').textContent=m.err?m.err:hold.has(m.id)?'状态待核实':confirmed.has(m.id)?'✓ 已提交':'✓  已填入 '+m.num+' 个字段';
+ $('#tip').style.color=m.err?'#a43e38':'';
+ $('#copy').disabled=!!m.err
+}
+function render(){
+ const subj=$('#subject').value,body=$('#body').value,raw=subj+'\n'+body;
+ const keys=[...new Set([...raw.matchAll(token)].map(m=>m[1]))];
+ const missing=keys.filter(h=>!hdr.includes(h)),common=!subj.trim()||!body.trim()?'请填好主题和正文':missing.length?'名单缺少字段 '+missing.join('、'):/\{\{|\}\}/.test(raw.replace(token,''))?'请检查模板中的双大括号':'';
+ const counts=new Map();let issues=[],total=0;
+ rows.forEach(r=>{let a=r.邮箱.toLowerCase();counts.set(a,(counts.get(a)||0)+1)});
+ mails=rows.map((r,i)=>{
+  const id=r.邮箱.toLowerCase(),blank=['姓名',...keys].find(h=>hdr.includes(h)&&!r[h]);
+  let err=badMail(id)?'邮箱格式有误':counts.get(id)>1?'邮箱重复':blank?'缺少'+blank:'';
+  const fill=s=>{let budget=35000;return s.replace(token,(m,h)=>{const val=hdr.includes(h)?r[h]:m;budget-=val.length;if(budget<0){err='单封内容超长';return ''}return val})};
+  let title=fill(subj),text=fill(body);
+  if(/[\r\n\x00]/.test(title)||title.length>160||text.length>32000)err='主题含换行或邮件过长';
+  if(err)issues.push('第 '+(i+1)+' 人 · '+err);
+  $('tbody').children[i].classList.toggle('err',!!err);
+  if((total+=title.length+text.length)>5000000){text='';title='';err='请拆分名单'}
+  return {to:r.邮箱,id,subject:title,body:text,err:err||common,num:keys.length}
+ });
+ if(common&&common!=='请填好主题和正文')issues.unshift(common);
+ if(total>5000000)issues.unshift('本批文字总量过大，请拆分名单。');
+ $('#errors').hidden=!issues.length;$('#errors').textContent=issues.join('\n');
+ $('#zip').disabled=$('#send').disabled=!!common||!!issues.length;
+ $('#prev').disabled=$('#next').disabled=rows.length<2;
+ select(at)
+}
+for(const e of [$('#body'),$('#subject')]){e.onfocus=()=>focus=e;e.oninput=()=>{templated=false;render()}}
+$('#prev').onclick=()=>select(at-1);$('#next').onclick=()=>select(at+1);
+$('#clear').onclick=()=>{if(!templated&&!confirm('清空主题和正文？'))return;templated=false;$('#subject').value=$('#body').value='';$('#subject').focus();render()};
+$('#demo').onclick=()=>{if(sampleMode&&templated||confirm('用示例替换名单和模板？'))load(sample,true)};
+$('#reset').onclick=()=>{if(confirm('清空本页名单、模板和发送记录？'))location.reload()};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(mails[at].body);toast('已复制正文')}catch{const range=document.createRange();range.selectNodeContents($('#preview'));getSelection().removeAllRanges();getSelection().addRange(range);toast('请手动复制选中内容')}};
+function edit(editing){
+ $('#pasteTitle').textContent=editing?'编辑名单':'粘贴名单';$('#parseError').hidden=true;
+ const escape=v=>/["\t\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v;
+ $('#raw').value=editing?[hdr,...rows.map(r=>hdr.map(h=>r[h]))].map(r=>r.map(escape).join('\t')).join('\n'):'';
+ $('#pastebox').showModal();$('#raw').focus()
+}
+$('#paste').onclick=()=>edit(false);$('#edit').onclick=()=>edit(true);
+$('#apply').onclick=()=>{try{if(load(csv($('#raw').value)))$('#pastebox').close()}catch(e){$('#parseError').textContent=e.message;$('#parseError').hidden=false}};
+$('#pastebox').onclose=()=>$('#raw').value='';
+$('#csv').onclick=()=>save('\uFEFF'+sample.map(r=>r.join(',')).join('\r\n'),'示例名单.csv','text/csv');
+$('#import').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+  if(f.size>5000000)fail('文件超过 5 MB，请复制需要的单元格。');
+  if(/\.xls$/i.test(f.name))fail('请另存为 .xlsx 或复制粘贴。');
+  const buf=await f.arrayBuffer();
+  let data;
+  if(/\.xlsx$/i.test(f.name))data=await xlsx(buf);
+  else {let s=decode(buf);if(s.includes('�'))s=new TextDecoder('gb18030').decode(buf);data=csv(s)}
+  load(data)
+ }catch(e){alert('导入失败。'+e.message+' 可尝试粘贴表格。')}
+};
+function base64(s){const b=utf.encode(s);let raw='';for(let i=0;i<b.length;i+=4096)raw+=String.fromCharCode(...b.slice(i,i+4096));return btoa(raw)}
+function subject64(s){
+ let rows=[],cur='';
+ for(const c of s){if(utf.encode(cur+c).length>42){rows.push(cur);cur=''}cur+=c}
+ return [...rows,cur].map(v=>'=?UTF-8?B?'+base64(v)+'?=').join('\r\n ')
+}
+const lut=Uint32Array.from({length:256},(_,c)=>{for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c});
+function pack(){
+ const data=[],centers=[];let offset=0,len=0;
+ const two=n=>[n&255,n>>>8&255],four=n=>[...two(n),...two(n>>>16)];
+ mails.forEach((m,i)=>{
+  const head=['X-Unsent: 1','To: '+m.to,'Subject: '+subject64(m.subject),'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',''];
+  const b=utf.encode(head.join('\r\n')+base64(m.body.replace(/\r?\n/g,'\r\n')).match(/.{1,76}/g).join('\r\n')+'\r\n');
+  const name=utf.encode(String(i+1).padStart(3,'0')+'.eml');let sum=0xffffffff;
+  for(const v of b)sum=lut[(sum^v)&255]^(sum>>>8);
+  const h=[20,0,0,0,0,0,0,0,33,0,...four(~sum),...four(b.length),...four(b.length),...two(name.length),0,0];
+  const start=new Uint8Array([80,75,3,4,...h,...name]),cd=new Uint8Array([80,75,1,2,20,0,...h,...Array(10).fill(0),...four(offset),...name]);
+  data.push(start,b);centers.push(cd);offset+=start.length+b.length;len+=cd.length
+ });
+ const n=mails.length;
+ save(new Blob([...data,...centers,new Uint8Array([80,75,5,6,0,0,0,0,...two(n),...two(n),...four(len),...four(offset),0,0])]),'逐封-'+n+'封草稿.zip','application/zip')
+}
+$('#zip').onclick=pack;$('#export2').onclick=()=>{$('#setup').close();pack()};
+let busy=false,halt=false;
+function config(){return {host:$('#host').value.trim(),port:$('#port').value,from:$('#from').value.trim(),password:$('#pass').value}}
+function pending(){return mails.filter(m=>!confirmed.has(m.id)&&!hold.has(m.id))}
+function check(){
+ $('#agree').checked=false;$('#go').disabled=true;
+ const list=pending();$('#summary').textContent='待发 '+list.length+' 封 · 跳过已提交或待核实 '+(mails.length-list.length)+' 封';
+ $('#checklist').textContent=list.map(m=>m.to+'  ·  '+m.subject).join('\n');
+ $('#go').textContent='确认发送 '+list.length+' 封';
+}
+function invalidate(){
+ $('#confirm').hidden=$('#go').hidden=true;$('#status').textContent='先向自己试发一封，并在收件箱核对内容。';check()
+}
+$('#send').onclick=()=>{
+ $('#localHint').hidden=local;$('#smtp').hidden=!local;
+ if(local)invalidate();$('#setup').showModal()
+};
+if(!local&&/^https?:$/.test(location.protocol)&&location.pathname.startsWith('/zhufeng/')){
+ for(const [url,label] of [['Windows','下载 Windows 版'],['Mac','下载 Mac 版（Apple 芯片）']]){
+  let a=node('a');a.href='/zhufeng/Zhufeng-'+url+'.zip';a.textContent=label;$('#links').append(a,node('br'))
+ }
+}
+if(local)$('#mode').textContent='本机 SMTP 助手';
+$('#provider').onchange=e=>{$('#host').value=e.target.value;$('#host').readOnly=!!e.target.value;$('#pass').value='';$('#port').value='465';invalidate()};
+$('#config').oninput=invalidate;
+$('#setup').oncancel=e=>{if(busy)e.preventDefault()};
+$('#setup').onclose=()=>{$('#pass').value='';invalidate()};
+$('#agree').onchange=e=>$('#go').disabled=!e.target.checked||!pending().length;
+function lock(v){
+ busy=v;$('#closeSend').disabled=v;all('#config input,#config select,#try,#agree,#go').forEach(b=>b.disabled=v)
+}
+function report(m,state){history.push([new Date().toLocaleString(),m.to,state]);$('#report').hidden=false}
+$('#report').onclick=()=>save('时间\t邮箱\t状态\r\n'+history.map(r=>r.join('\t')).join('\r\n'),'逐封发送记录.txt','text/plain');
+async function submit(cfg,mail){
+ if(!local)fail('请在本机助手中发送。');
+ const res=await fetch('/send',{method:'POST',headers:{'Content-Type':'application/json','X-Session':key},body:JSON.stringify({...cfg,to:mail.to,subject:mail.subject,body:mail.body})});
+ if(!res.ok)throw Error('无法连接发送助手，请检查本机终端。');
+ return res.json()
+}
+const state=s=>$('#status').textContent=s;
+$('#try').onclick=async()=>{
+ const c=config();
+ if(!c.host||badMail(c.from)||!c.password){state('请填写 SMTP 地址、发件邮箱和授权码。');return}
+ invalidate();lock(true);state('正在给自己试发…');
+ try{
+  const m=mails[at],result=await submit(c,{...m,to:c.from,subject:'[试发] '+m.subject});
+  if(!result.ok){state(result.message);return}
+  state('测试信已提交给 '+c.from+'。请查收核对后再发送。');
+  $('#confirm').hidden=$('#go').hidden=false
+ }catch{state('无法确认试发结果，请检查本机助手和收件箱。')}finally{lock(false);check()}
+};
+$('#stop').onclick=()=>{halt=true;$('#stop').disabled=true;state('停止后续发送，等待当前邮件返回结果。')};
+$('#go').onclick=async()=>{
+ const list=pending(),cfg=config();if(!local||busy||!$('#agree').checked||$('#go').hidden||!list.length)return;
+ if(list.some(m=>/@(?:.*\.)?example\.(com|org|net)$/i.test(m.to))){state('名单中有演示邮箱，请换成真实名单。');return}
+ if(!confirm('将从 '+cfg.from+' 逐封发给 '+list.length+' 人，发送后无法撤回。确认发送？'))return;
+ lock(true);halt=false;$('#stop').hidden=false;$('#stop').disabled=false;$('#go').hidden=true;
+ let count=0,note='';
+ for(const m of list){
+  if(halt)break;
+  state('正在提交 '+(count+1)+' / '+list.length+' · '+m.to);
+  let r;
+  try{r=await submit(cfg,m)}catch{r={uncertain:true,message:'连接中断'}}
+  if(!r.ok){
+   if(r.uncertain)hold.add(m.id);
+   note='已暂停 · '+m.to+' '+r.message+(r.uncertain?'。状态待核实，已排除自动重发。':'');
+   report(m,r.uncertain?'待核实':'未提交');break
+  }
+  count++;confirmed.set(m.id,true);report(m,'服务器已接收');
+  state('已提交 '+count+' / '+list.length);
+  if(count<list.length&&!halt)await new Promise(resolve=>setTimeout(resolve,1600))
+ }
+ lock(false);$('#stop').hidden=true;$('#confirm').hidden=true;$('#pass').value='';select(at);
+ state('本轮已提交 '+count+' 封。'+(note||(halt?'已停止。':'请留意退信。'))+'\n本页会跳过已提交及待核实的邮箱。请下载记录，刷新后记录会丢失。')
+};
+window.onbeforeunload=e=>{if(busy){e.preventDefault();e.returnValue=''}};
+load(sample,true);
+</script></body></html>
